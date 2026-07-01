@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review &amp; Edit DDR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container wide-container">
+        <div class="top-nav">
+            <a href="{{ url_for('index') }}">← Start Over</a>
+            <a href="{{ url_for('history') }}">📜 Report History</a>
+        </div>
+
+        <h1>Review &amp; Edit Your DDR</h1>
+        <p class="subtitle">The AI has drafted the report below. Edit any text, add/remove areas, and choose which images appear where — then build your final Word &amp; PDF report.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('finalize', job_id=job_id) }}" method="POST" id="review-form">
+
+            <!-- 1. Property Issue Summary -->
+            <div class="edit-section">
+                <h2>1. Property Issue Summary</h2>
+                <textarea name="property_issue_summary" rows="3">{{ ddr_data.property_issue_summary }}</textarea>
+            </div>
+
+            <!-- 2. Area-wise Observations -->
+            <div class="edit-section">
+                <h2>2. Area-wise Observations</h2>
+                <div id="area-list">
+                    {% for obs in ddr_data.area_wise_observations %}
+                        {% set obs_index = loop.index0 %}
+                        {% set suggested_filename = suggestions[obs_index|string] if suggestions[obs_index|string] is defined else None %}
+                        <div class="area-edit-block">
+                            <div class="area-edit-header">
+                                <input type="text" name="area_name[]" value="{{ obs.area_name }}" placeholder="Area name (e.g. Roof)" class="area-name-input">
+                                <button type="button" class="remove-btn" onclick="this.closest('.area-edit-block').remove()">✕ Remove Area</button>
+                            </div>
+                            <label>Observation</label>
+                            <textarea name="area_observation[]" rows="2">{{ obs.observation }}</textarea>
+                            <label>Thermal Finding</label>
+                            <textarea name="area_thermal[]" rows="2">{{ obs.thermal_finding }}</textarea>
+                            <label>Image for this area</label>
+                            <select name="area_image[]" class="area-image-select">
+                                <option value="none">-- No Image --</option>
+                                {% for img in images %}
+                                    <option value="{{ img.filename }}"
+                                        {% if suggested_filename == img.filename %}selected{% endif %}>
+                                        {{ img.source }} · page {{ img.page }} · {{ img.filename }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" id="add-area-btn" class="add-btn">+ Add Area</button>
+            </div>
+
+            <!-- 3. Probable Root Cause -->
+            <div class="edit-section">
+                <h2>3. Probable Root Cause</h2>
+                <textarea name="probable_root_cause" rows="3">{{ ddr_data.probable_root_cause }}</textarea>
+            </div>
+
+            <!-- 4. Severity Assessment -->
+            <div class="edit-section">
+                <h2>4. Severity Assessment</h2>
+                <textarea name="severity_assessment" rows="3">{{ ddr_data.severity_assessment }}</textarea>
+            </div>
+
+            <!-- 5. Recommended Actions -->
+            <div class="edit-section">
+                <h2>5. Recommended Actions</h2>
+                <div id="actions-list">
+                    {% for action in ddr_data.recommended_actions %}
+                        <div class="action-row">
+                            <input type="text" name="recommended_actions[]" value="{{ action }}">
+                            <button type="button" class="remove-btn small" onclick="this.closest('.action-row').remove()">✕</button>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" id="add-action-btn" class="add-btn">+ Add Action</button>
+            </div>
+
+            <!-- 6. Additional Notes -->
+            <div class="edit-section">
+                <h2>6. Additional Notes</h2>
+                <textarea name="additional_notes" rows="3">{{ ddr_data.additional_notes }}</textarea>
+            </div>
+
+            <!-- 7. Missing or Unclear Information -->
+            <div class="edit-section">
+                <h2>7. Missing or Unclear Information</h2>
+                <textarea name="missing_or_unclear_information" rows="3">{{ ddr_data.missing_or_unclear_information }}</textarea>
+            </div>
+
+            <!-- Image Gallery -->
+            <div class="edit-section">
+                <h2>🖼 Image Gallery ({{ images|length }} extracted)</h2>
+                <p class="hint">Uncheck an image to exclude it from the report entirely. Use ▲ / ▼ to reorder. Excluded images are automatically removed from the area dropdowns above.</p>
+                <div id="gallery" class="gallery-grid">
+                    {% for img in images %}
+                        <div class="gallery-item" data-filename="{{ img.filename }}">
+                            <img src="{{ url_for('serve_extracted_image', job_id=job_id, filename=img.filename) }}" alt="{{ img.filename }}">
+                            <div class="gallery-meta">{{ img.source }} · p{{ img.page }}</div>
+                            <label class="gallery-checkbox">
+                                <input type="checkbox" name="gallery_include[]" value="{{ img.filename }}" checked class="gallery-include-cb">
+                                Include
+                            </label>
+                            <div class="gallery-controls">
+                                <button type="button" class="move-btn" onclick="moveGalleryItem(this, -1)">▲</button>
+                                <button type="button" class="move-btn" onclick="moveGalleryItem(this, 1)">▼</button>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p>No images were found in either PDF.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" id="finalize-btn" class="primary-btn">✅ Build Final Report (Word + PDF)</button>
+        </form>
+
+        <div id="loading" class="loading hidden">
+            Building your Word and PDF reports... please wait.
+        </div>
+    </div>
+
+    <!-- Hidden templates used by JS to add new rows -->
+    <template id="area-template">
+        <div class="area-edit-block">
+            <div class="area-edit-header">
+                <input type="text" name="area_name[]" value="" placeholder="Area name (e.g. Roof)" class="area-name-input">
+                <button type="button" class="remove-btn" onclick="this.closest('.area-edit-block').remove()">✕ Remove Area</button>
+            </div>
+            <label>Observation</label>
+            <textarea name="area_observation[]" rows="2"></textarea>
+            <label>Thermal Finding</label>
+            <textarea name="area_thermal[]" rows="2"></textarea>
+            <label>Image for this area</label>
+            <select name="area_image[]" class="area-image-select">
+                <option value="none" selected>-- No Image --</option>
+                {% for img in images %}
+                    <option value="{{ img.filename }}">{{ img.source }} · page {{ img.page }} · {{ img.filename }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </template>
+
+    <template id="action-template">
+        <div class="action-row">
+            <input type="text" name="recommended_actions[]" value="">
+            <button type="button" class="remove-btn small" onclick="this.closest('.action-row').remove()">✕</button>
+        </div>
+    </template>
+
+    <script>
+        // --- Add Area ---------------------------------------------------
+        document.getElementById("add-area-btn").addEventListener("click", function () {
+            const tpl = document.getElementById("area-template");
+            const clone = tpl.content.cloneNode(true);
+            document.getElementById("area-list").appendChild(clone);
+            refreshGalleryState();
+        });
+
+        // --- Add Action ---------------------------------------------------
+        document.getElementById("add-action-btn").addEventListener("click", function () {
+            const tpl = document.getElementById("action-template");
+            const clone = tpl.content.cloneNode(true);
+            document.getElementById("actions-list").appendChild(clone);
+        });
+
+        // --- Gallery reorder ------------------------------------------------
+        function moveGalleryItem(button, direction) {
+            const item = button.closest(".gallery-item");
+            const gallery = document.getElementById("gallery");
+            if (direction === -1 && item.previousElementSibling) {
+                gallery.insertBefore(item, item.previousElementSibling);
+            } else if (direction === 1 && item.nextElementSibling) {
+                gallery.insertBefore(item.nextElementSibling, item);
+            }
+        }
+
+        // --- Keep area image dropdowns in sync with gallery checkboxes -----
+        function refreshGalleryState() {
+            const excluded = new Set();
+            document.querySelectorAll(".gallery-include-cb").forEach(cb => {
+                if (!cb.checked) excluded.add(cb.value);
+            });
+
+            document.querySelectorAll(".gallery-item").forEach(item => {
+                const cb = item.querySelector(".gallery-include-cb");
+                item.classList.toggle("excluded", !cb.checked);
+            });
+
+            document.querySelectorAll(".area-image-select").forEach(select => {
+                Array.from(select.options).forEach(opt => {
+                    if (opt.value === "none") return;
+                    opt.disabled = excluded.has(opt.value);
+                    if (opt.disabled && opt.selected) {
+                        select.value = "none";
+                    }
+                });
+            });
+        }
+
+        document.addEventListener("change", function (e) {
+            if (e.target.classList.contains("gallery-include-cb")) {
+                refreshGalleryState();
+            }
+        });
+
+        refreshGalleryState();
+
+        // --- Loading state on submit ----------------------------------------
+        const form = document.getElementById("review-form");
+        const loading = document.getElementById("loading");
+        const finalizeBtn = document.getElementById("finalize-btn");
+        form.addEventListener("submit", function () {
+            loading.classList.remove("hidden");
+            finalizeBtn.disabled = true;
+            finalizeBtn.textContent = "Building...";
+        });
+    </script>
+</body>
+</html>

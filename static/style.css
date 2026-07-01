@@ -1,0 +1,434 @@
+/* Simple, clean styling for the DDR AI Report Generator.
+   Focus is on clarity and usability, not heavy design. */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f4f6f8;
+    margin: 0;
+    padding: 40px 20px;
+    color: #2c3e50;
+}
+
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 32px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.wide-container {
+    max-width: 900px;
+}
+
+h1 {
+    text-align: center;
+    color: #1f4e79;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #5a6b7b;
+    margin-bottom: 28px;
+}
+
+.hint {
+    color: #7a8a99;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.top-nav a {
+    color: #1f4e79;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.top-nav a:hover {
+    text-decoration: underline;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cdd6e0;
+    border-radius: 6px;
+    background: #fafbfc;
+}
+
+button, .primary-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #1f4e79;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button:hover, .primary-btn:hover {
+    background-color: #163a5c;
+}
+
+button:disabled {
+    background-color: #8aa3b8;
+    cursor: not-allowed;
+}
+
+.loading {
+    text-align: center;
+    margin-top: 18px;
+    color: #1f4e79;
+    font-weight: 500;
+}
+
+.hidden {
+    display: none;
+}
+
+.flash-messages {
+    margin-bottom: 20px;
+}
+
+.flash {
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.flash.error {
+    background-color: #fdecea;
+    color: #b3261e;
+    border: 1px solid #f5c2c0;
+}
+
+/* ---------- Result page ---------- */
+
+.result-container {
+    max-width: 800px;
+}
+
+.success-banner {
+    background-color: #e6f4ea;
+    color: #1e7d34;
+    padding: 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.image-count {
+    text-align: center;
+    color: #5a6b7b;
+    margin-bottom: 18px;
+}
+
+.download-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.download-btn {
+    flex: 1;
+    display: block;
+    text-align: center;
+    background-color: #1f4e79;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.download-btn:hover {
+    background-color: #163a5c;
+}
+
+.download-btn.pdf {
+    background-color: #b3261e;
+}
+
+.download-btn.pdf:hover {
+    background-color: #8f1e18;
+}
+
+.preview-note {
+    color: #5a6b7b;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.result-links {
+    display: flex;
+    justify-content: space-between;
+}
+
+.preview-section {
+    margin-bottom: 22px;
+    border-bottom: 1px solid #eef1f4;
+    padding-bottom: 14px;
+}
+
+.preview-section h3 {
+    color: #1f4e79;
+    margin-bottom: 8px;
+}
+
+.area-block {
+    background-color: #f9fafb;
+    border-left: 3px solid #1f4e79;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+}
+
+.area-block h4 {
+    margin: 0 0 6px 0;
+    color: #2c3e50;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #1f4e79;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Review & Edit page ---------- */
+
+.edit-section {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eef1f4;
+}
+
+.edit-section h2 {
+    color: #1f4e79;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.edit-section textarea,
+.edit-section input[type="text"],
+.edit-section select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cdd6e0;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 10px;
+    background: #fafbfc;
+    color: #2c3e50;
+}
+
+.edit-section label {
+    font-size: 13px;
+    color: #5a6b7b;
+    margin-bottom: 4px;
+}
+
+.area-edit-block {
+    background-color: #f9fafb;
+    border-left: 3px solid #1f4e79;
+    padding: 14px;
+    margin-bottom: 14px;
+    border-radius: 6px;
+}
+
+.area-edit-header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.area-name-input {
+    flex: 1;
+    font-weight: 600;
+}
+
+.action-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.action-row input {
+    flex: 1;
+}
+
+.remove-btn {
+    width: auto;
+    background-color: #fdecea;
+    color: #b3261e;
+    border: 1px solid #f5c2c0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.remove-btn:hover {
+    background-color: #f8d5d1;
+}
+
+.remove-btn.small {
+    padding: 8px 10px;
+}
+
+.add-btn {
+    width: auto;
+    background-color: #eaf1f8;
+    color: #1f4e79;
+    border: 1px solid #cdd6e0;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.add-btn:hover {
+    background-color: #dbe7f2;
+}
+
+/* ---------- Image gallery ---------- */
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+}
+
+.gallery-item {
+    border: 1px solid #e0e6eb;
+    border-radius: 8px;
+    padding: 10px;
+    background: #fafbfc;
+    text-align: center;
+    transition: opacity 0.15s ease;
+}
+
+.gallery-item.excluded {
+    opacity: 0.4;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.gallery-meta {
+    font-size: 11px;
+    color: #7a8a99;
+    margin-bottom: 6px;
+}
+
+.gallery-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.gallery-checkbox input {
+    margin: 0;
+}
+
+.gallery-controls {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.move-btn {
+    width: auto;
+    padding: 4px 10px;
+    font-size: 12px;
+    background-color: #eaf1f8;
+    color: #1f4e79;
+    border: 1px solid #cdd6e0;
+}
+
+.move-btn:hover {
+    background-color: #dbe7f2;
+}
+
+/* ---------- History page ---------- */
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.history-table th, .history-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef1f4;
+}
+
+.history-table th {
+    color: #1f4e79;
+    font-weight: 600;
+    background-color: #f9fafb;
+}
+
+.summary-cell {
+    max-width: 380px;
+    color: #5a6b7b;
+}
+
+.history-downloads a {
+    color: #1f4e79;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.history-downloads a:hover {
+    text-decoration: underline;
+}

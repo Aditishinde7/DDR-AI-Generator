@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDR AI Report Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="top-nav">
+            <a href="{{ url_for('history') }}">📜 Report History</a>
+        </div>
+
+        <h1>DDR AI Report Generator</h1>
+        <p class="subtitle">Upload your Inspection Report and Thermal Report PDFs to generate a structured Detailed Diagnostic Report (DDR).</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('generate_report') }}" method="POST" enctype="multipart/form-data" id="ddr-form">
+            <div class="form-group">
+                <label for="inspection_report">Inspection Report (PDF)</label>
+                <input type="file" id="inspection_report" name="inspection_report" accept=".pdf" required>
+            </div>
+
+            <div class="form-group">
+                <label for="thermal_report">Thermal Report (PDF)</label>
+                <input type="file" id="thermal_report" name="thermal_report" accept=".pdf" required>
+            </div>
+
+            <button type="submit" id="generate-btn">Generate Report</button>
+        </form>
+
+        <div id="loading" class="loading hidden">
+            Processing your documents... this can take 20–40 seconds. Please wait.
+        </div>
+
+        <p class="hint">After processing, you'll be able to review and edit the AI's findings, manage the extracted images, and then download both a Word and a PDF version.</p>
+    </div>
+
+    <script>
+        // Simple JS to show a loading message and disable the button
+        // while the report is being generated (the request can take a
+        // while since it calls the Groq API and extracts images).
+        const form = document.getElementById("ddr-form");
+        const loading = document.getElementById("loading");
+        const button = document.getElementById("generate-btn");
+
+        form.addEventListener("submit", function () {
+            loading.classList.remove("hidden");
+            button.disabled = true;
+            button.textContent = "Generating...";
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container wide-container">
+        <div class="top-nav">
+            <a href="{{ url_for('index') }}">← Back to Upload</a>
+        </div>
+
+        <h1>Report History</h1>
+        <p class="subtitle">Every DDR report you've generated on this machine, with quick re-download links.</p>
+
+        {% if reports %}
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Summary</th>
+                        <th>Images</th>
+                        <th>Downloads</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                        <tr>
+                            <td>{{ r.created_at }}</td>
+                            <td class="summary-cell">{{ r.summary or "Not Available" }}</td>
+                            <td>{{ r.image_count }}</td>
+                            <td class="history-downloads">
+                                <a href="{{ url_for('download_report', filename=r.docx_filename) }}">Word</a>
+                                &nbsp;|&nbsp;
+                                <a href="{{ url_for('download_report', filename=r.pdf_filename) }}">PDF</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="hint">No reports generated yet. Go back and upload your first pair of PDFs!</p>
+        {% endif %}
+    </div>
+</body>
+</html>

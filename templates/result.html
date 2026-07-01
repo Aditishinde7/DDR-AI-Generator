@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDR Report Generated</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container result-container">
+        <div class="success-banner">
+            ✅ Your Detailed Diagnostic Report has been generated successfully!
+        </div>
+
+        <p class="image-count">Images included in the report: <strong>{{ report.image_count }}</strong></p>
+
+        <div class="download-row">
+            <a class="download-btn" href="{{ url_for('download_report', filename=report.docx_filename) }}">
+                ⬇ Download Word Report (.docx)
+            </a>
+            <a class="download-btn pdf" href="{{ url_for('download_report', filename=report.pdf_filename) }}">
+                ⬇ Download PDF Report (.pdf)
+            </a>
+        </div>
+
+        <p class="preview-note">{{ report.summary }}</p>
+
+        <div class="result-links">
+            <a class="back-link" href="{{ url_for('index') }}">← Generate another report</a>
+            <a class="back-link" href="{{ url_for('history') }}">📜 View Report History</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Environment / secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# App runtime data
+uploads/*
+!uploads/.gitkeep
+output/*
+!output/.gitkeep
+extracted_images/*
+!extracted_images/.gitkeep
+sessions/*
+!sessions/.gitkeep
+history.db
+
+# OS
+.DS_Store
+Thumbs.db
